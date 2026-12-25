@@ -1,0 +1,552 @@
+---
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Pic from "../components/Pic.astro";
+import Icon from "../components/Icon.astro";
+import FutureLink from "../components/FutureLink.astro";
+import ComplexCard from "../components/ComplexCard.astro";
+import { contacts, complexes, milestones } from "../data/site";
+const B = import.meta.env.BASE_URL;
+
+const title = "Квартири в новобудовах Тернополя від забудовника — ТернопільБуд";
+const description = "10 житлових комплексів у Тернополі від 27 900 грн/м². Купівля під виплату, перший внесок 30 %. Забудовник з 1944 року. Відділ продажу: (067) 350 48 81.";
+
+// Catalog bond: rows 3 bricks / half + 2 bricks + half, repeated. Row parity drives the reveal direction.
+type Slot = { kind: "card"; i: number } | { kind: "half"; h: "komertsiia" | "parkinh" | "pidbir" | "tsiny" };
+// Tablet (2 columns): every half brick becomes a full-width strip between two pairs of cards.
+const tabletOrder = ["c0", "c1", "komertsiia", "c2", "c3", "parkinh", "c4", "c5", "pidbir", "c6", "c7", "tsiny", "c8", "c9"];
+const rows: Slot[][] = [
+  [{ kind: "card", i: 0 }, { kind: "card", i: 1 }, { kind: "card", i: 2 }],
+  [{ kind: "half", h: "komertsiia" }, { kind: "card", i: 3 }, { kind: "card", i: 4 }, { kind: "half", h: "parkinh" }],
+  [{ kind: "card", i: 5 }, { kind: "card", i: 6 }, { kind: "card", i: 7 }],
+  [{ kind: "half", h: "pidbir" }, { kind: "card", i: 8 }, { kind: "card", i: 9 }, { kind: "half", h: "tsiny" }],
+];
+
+const ld = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HomeAndConstructionBusiness",
+      name: "ТернопільБуд",
+      legalName: "ТОВ «Тернопільбуд»",
+      foundingDate: "1944",
+      email: contacts.email,
+      address: { "@type": "PostalAddress", streetAddress: "просп. Степана Бандери, 38", addressLocality: "Тернопіль", postalCode: contacts.postcode, addressCountry: "UA" },
+      openingHours: "Mo-Fr 08:00-18:00",
+      contactPoint: [
+        { "@type": "ContactPoint", contactType: "відділ продажу", telephone: "+380673504881" },
+        { "@type": "ContactPoint", contactType: "відділ продажу, міський номер", telephone: "+380352254527" },
+        { "@type": "ContactPoint", contactType: "приймальня", telephone: "+380673504878" },
+      ],
+      sameAs: [contacts.facebook],
+    },
+    {
+      "@type": "ItemList",
+      name: "Житлові комплекси ТернопільБуду",
+      itemListElement: complexes.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name })),
+    },
+  ],
+};
+---
+<Base lang="uk" title={title} description={description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <Header slot="header" />
+
+  <!-- 1. Перший ряд кладки -->
+  <Section id="hero" class="hero" rec="W-R101, W-R105, GA-R001, SE-R001, SE-R002">
+    <div class="container hero__grid">
+      <h1 class="hero__h1">Квартири від забудовника, який будує Тернопіль з 1944 року</h1>
+      <div class="hero__aside">
+        <p class="hero__lead">Десять житлових комплексів у семи мікрорайонах міста — з ціною за м² і станом будівництва.</p>
+        <p class="hero__hours"><span>Відділ продажу</span> <span class="nowrap">{contacts.hours}</span></p>
+        <a class="btn btn--call hero__call" href={contacts.sales.href}><Icon name="phone" /> Подзвонити: {contacts.sales.text}</a>
+      </div>
+      <figure class="hero__photo brick" style="--i:0">
+        <Pic name="hero-velykogo" widths={[640, 960, 1200]} ratio={1.5} eager priority
+          alt="Цегляний десятиповерховий будинок ЖК вул. Володимира Великого"
+          sizes="(min-width: 1024px) 57vw, 100vw" />
+        <figcaption>ЖК вул. Володимира Великого, поз. 65 введена</figcaption>
+      </figure>
+      <div class="hero__price brick" style="--i:1">
+        <p class="hero__price-v num"><span class="hero__small hero__from">від</span> <span class="nowrap">27 900</span> <span class="hero__small nowrap">грн/м²</span></p>
+        <p class="hero__price-t">ЖК вул. С. Стадникової, 40а — введено 30 грудня 2020</p>
+      </div>
+      <div class="hero__pay brick" style="--i:2">
+        <p class="hero__pay-v"><span class="visually-hidden">Перший внесок </span>30&nbsp;%</p>
+        <p class="hero__pay-t">перший внесок — купівля під виплату</p>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 2. Каталог: перев'язка -->
+  <Section id="kompleksy" class="sec-m kompleksy" rec="W-R004, W-R102, W-R107, SE-R005">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <h2>Житлові комплекси й ціни</h2>
+          <p class="kompleksy__intro">Усі адреси компанії в Тернополі: ціна за м², мікрорайон, площі квартир і стан будівництва.</p>
+        </div>
+        <div class="kompleksy__aside">
+          <ul class="legend" aria-label="Позначки стану">
+            <li class="state state--done">Введено</li>
+            <li class="state state--build">Будується</li>
+            <li class="state state--ask">Стан уточнюйте</li>
+          </ul>
+          <p class="kompleksy__call">Ціни й наявність: <a class="link" href={contacts.sales.href}>{contacts.sales.text}</a></p>
+        </div>
+      </div>
+
+      <div class="bond kat">
+        {rows.map((row, r) => row.map((s) => {
+          const o = tabletOrder.indexOf(s.kind === "card" ? `c${s.i}` : s.h);
+          const dir = r % 2 === 0 ? "odd" : "even";
+          if (s.kind === "card") {
+            const c = complexes[s.i]!;
+            return <ComplexCard c={c} o={o} class={`kat__card kat--${dir}`} />;
+          }
+          if (s.h === "komertsiia") return (
+            <div data-reveal style={`--o:${o}`} class={`half half--plain kat--${dir}`}>
+              <h3>Комерційні приміщення</h3>
+              <p>У ЖК вул. Тролейбусна — <span class="nowrap">від 39 600 грн/м²</span>, у ЖК вул. Володимира Великого — <span class="nowrap">від 42 700 грн/м²</span>.</p>
+              <FutureLink note="Розділ у розробці">Комерційна нерухомість</FutureLink>
+            </div>
+          );
+          if (s.h === "parkinh") return (
+            <div data-reveal style={`--o:${o}`} class={`half half--plain kat--${dir}`}>
+              <h3>Паркомісця</h3>
+              <p>Продаж паркомісць; можлива купівля під виплату.</p>
+              <FutureLink note="Розділ у розробці">Паркінг</FutureLink>
+            </div>
+          );
+          if (s.h === "pidbir") return (
+            <div data-reveal style={`--o:${o}`} class={`half half--soon kat--${dir}`}>
+              <h3>Підбір квартири</h3>
+              <p>За площею і ціною; квартири, поверхи й плани — окремим розділом.</p>
+              <FutureLink note="Розділ у розробці">Підбір квартири</FutureLink>
+            </div>
+          );
+          return (
+            <div data-reveal style={`--o:${o}`} class={`half half--call on-dark kat--${dir}`}>
+              <h3>Ціни й наявність квартир</h3>
+              <p>Відділ продажу, {contacts.hours}</p>
+              <p class="half__tel">Тел.: <a href={contacts.sales.href}>{contacts.sales.text}</a></p>
+            </div>
+          );
+        }))}
+      </div>
+
+      <div class="kat__foot">
+        <p class="muted">Ціни «від» — за даними компанії; актуальні квартири й поверхи уточнюйте у відділі продажу.</p>
+        <FutureLink note="Розділ у розробці">Усі комплекси</FutureLink>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 3. Під виплату -->
+  <Section id="pid-vyplatu" class="pay on-dark sec-l">
+    <div class="container pay__grid">
+      <p class="pay__big" aria-hidden="true">30&nbsp;%</p>
+      <div class="pay__body">
+        <h2>Купівля під виплату</h2>
+        <p class="pay__lead">Перший внесок 30 % — і купівля під виплату: квартири, комерційні приміщення, паркомісця.</p>
+        <ul class="pay__list">
+          <li>Квартири</li>
+          <li>Комерційні приміщення</li>
+          <li>Паркомісця</li>
+        </ul>
+        <p class="pay__note">Умови виплати розрахує відділ продажу.</p>
+        <div class="pay__actions">
+          <a class="btn btn--call" href={contacts.sales.href}><Icon name="phone" /> Подзвонити: {contacts.sales.text}</a>
+          <FutureLink note="Розділ у розробці">Умови купівлі під виплату</FutureLink>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 4. Історія: ряд пропорційних років -->
+  <Section id="istoriya" class="sec-l ist">
+    <div class="container">
+      <h2 class="ist__h">
+        <span class="ist__kicker">З 1944 року</span>
+        <span class="ist__quote">«Будинок, у якому ви живете, теж, імовірно, збудували ми»</span>
+      </h2>
+      <p class="ist__intro muted">Тернопільський обласний будівельно-монтажний трест піднімав місто з руїн після війни. Довжина кожної цеглини нижче — роки до наступної віхи.</p>
+
+      <div class="ist__bar" data-reveal aria-hidden="true">
+        {milestones.map((m, i) => (
+          <span class="ist__brick" data-v={String(m.year)} style={`--g:${m.span};--d:${i * 110}ms`}></span>
+        ))}
+        <span class="ist__now" data-v="сьогодні"></span>
+      </div>
+
+      <ol class="ist__list">
+        {milestones.map((m) => (
+          <li>
+            <p class="ist__year">{m.year}</p>
+            <p>{m.text}</p>
+          </li>
+        ))}
+      </ol>
+      <FutureLink note="Розділ у розробці" class="ist__more">Про компанію</FutureLink>
+    </div>
+  </Section>
+
+  <!-- 5. Виробництво -->
+  <Section id="vyrobnytstvo" class="sec-m vyr">
+    <div class="container vyr__grid">
+      <div class="vyr__head">
+        <h2>З чого будуємо</h2>
+        <p class="muted">Цегла, газобетон і вікна — від підприємств, пов’язаних із ТернопільБудом.</p>
+      </div>
+      <figure class="vyr__photo">
+        <Pic name="kladka" widths={[640, 1200]} ratio={4 / 3}
+          alt="Цегляні стіни і баштовий кран на будмайданчику ЖК вул. Тролейбусна"
+          sizes="(min-width: 1024px) 57vw, 100vw" />
+        <figcaption>Будмайданчик ЖК вул. Тролейбусна</figcaption>
+      </figure>
+      <ul class="vyr__mats">
+        <li class="mat mat--1">
+          <h3>Цегла</h3>
+          <p>Філія «Цегельний завод м. Волочиськ»</p>
+        </li>
+        <li class="mat mat--2">
+          <h3>Газобетон</h3>
+          <p>GazoBET — завод газобетонних блоків, працює з 2017 року</p>
+        </li>
+        <li class="mat mat--3">
+          <h3>Вікна</h3>
+          <p>Viknar’off — металопластикові вікна, виробництво з 2005 року</p>
+        </li>
+      </ul>
+    </div>
+  </Section>
+
+  <!-- 6. Документи -->
+  <Section id="dokumenty" class="sec-l dok">
+    <div class="container dok__grid">
+      <div class="dok__text">
+        <h2>Документи</h2>
+        <dl class="dok__list">
+          <div>
+            <dt>Ліцензія</dt>
+            <dd>АЕ №290791, видана ДАБІ України 4 червня 2014 року</dd>
+          </div>
+          <div>
+            <dt>Інвестор</dt>
+            <dd>ПАТ «КУА «Національний резерв», ліцензія №826 видана 17 червня 2015 року</dd>
+          </div>
+          <div>
+            <dt>Сертифікати введення</dt>
+            <dd>ЖК вул. С. Стадникової, 40а, Київська – Тарнавського і Тролейбусна. Натисніть на скан, щоб відкрити його в повному розмірі.</dd>
+          </div>
+        </dl>
+        <FutureLink note="Розділ у розробці">Реєстр дозвільних документів</FutureLink>
+      </div>
+      <ul class="dok__scans">
+        {[
+          { n: "cert-stadnykovoi", r: 960 / 688, t: "ЖК вул. С. Стадникової, 40а" },
+          { n: "cert-kyivska", r: 960 / 683, t: "ЖК вул. Київська – Тарнавського" },
+          { n: "cert-troleibusna", r: 960 / 767, t: "ЖК вул. Тролейбусна" },
+        ].map((d) => (
+          <li class="scan">
+            <a href={`${B}img/${d.n}-960.webp`} class="scan__a" target="_blank" rel="noopener">
+              <Pic name={d.n} widths={[480, 960]} ratio={d.r} alt={`Сертифікат — ${d.t}`} sizes="(min-width: 1024px) 20vw, 80vw" />
+              <span class="scan__cap">Сертифікат — {d.t}<span class="visually-hidden"> (відкриється в новій вкладці)</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Section>
+
+  <!-- 7. Відділ продажу -->
+  <Section id="kontakty" class="sec-l kon" rec="SE-R004, W-R103, S-R010">
+    <div class="container kon__grid">
+      <div class="kon__main">
+        <h2>Відділ продажу</h2>
+        <p class="muted kon__sub">Відділ продажу нерухомості: квартири, комерційні приміщення, паркомісця.</p>
+        <ul class="kon__phones">
+          <li><span class="kon__lbl">Тел.:</span> <a href={contacts.sales.href}>{contacts.sales.text}</a> <span class="kon__lbl">· мобільний</span></li>
+          <li><span class="kon__lbl">Тел.:</span> <a href={contacts.salesCity.href}>{contacts.salesCity.text}</a> <span class="kon__lbl">· міський</span></li>
+        </ul>
+        <p class="kon__hours">Працюємо {contacts.hours}</p>
+        <a class="btn btn--call" href={contacts.sales.href}><Icon name="phone" /> Подзвонити у відділ продажу</a>
+      </div>
+      <ul class="kon__side">
+        <li class="kon__brick">
+          <h3>Офіс</h3>
+          <p>{contacts.address}, {contacts.postcode}</p>
+          <a class="link" href={contacts.map} target="_blank" rel="noopener">Відкрити на карті<span class="visually-hidden"> (нова вкладка)</span></a>
+        </li>
+        <li class="kon__brick">
+          <h3>Приймальня</h3>
+          <p>Тел.: <a class="link" href={contacts.reception.href}>{contacts.reception.text}</a></p>
+        </li>
+        <li class="kon__brick">
+          <h3>E-mail</h3>
+          <p><a class="link" href={`mailto:${contacts.email}`}>{contacts.email}</a></p>
+        </li>
+        <li class="kon__brick">
+          <h3>Facebook</h3>
+          <p><a class="link" href={contacts.facebook} target="_blank" rel="noopener">facebook.com/Ternopilbud</a></p>
+        </li>
+      </ul>
+    </div>
+  </Section>
+
+  <Footer slot="footer" />
+</Base>
+
+<style>
+  /* ---------- 1. Hero ---------- */
+  :global(#hero) { padding-block: var(--s3) var(--s4); }
+  .hero__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--seam); }
+  .hero__h1 {
+    grid-column: 1 / -1; order: 1;
+    font-size: var(--fs-hero); line-height: 1.02; letter-spacing: -0.02em; font-weight: 700;
+    max-width: 18ch; margin-bottom: var(--s2);
+  }
+  .hero__price { order: 2; }
+  .hero__pay { order: 3; }
+  .hero__aside { grid-column: 1 / -1; order: 4; display: grid; gap: var(--s2); padding-block: var(--s2); }
+  .hero__photo { grid-column: 1 / -1; order: 5; }
+  .hero__lead { color: var(--color-text-muted); max-width: 40ch; }
+  .hero__hours { display: flex; flex-wrap: wrap; gap: 0 var(--s1); font-size: var(--fs-small); font-weight: 400; }
+  .hero__hours span:first-child { font-weight: 600; }
+  .hero__call { width: 100%; min-height: 52px; font-size: 1rem; }
+
+  .brick { margin: 0; padding: var(--s2); min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s1); }
+  .hero__price { background: var(--color-surface); }
+  .hero__pay { background: var(--color-accent); color: var(--color-surface); }
+  .hero__price-v { font: 700 clamp(1.75rem, 1.2rem + 2.4vw, 3.5rem)/1 var(--font-display); letter-spacing: -0.02em; }
+  .hero__small { font-size: 0.42em; font-weight: 600; letter-spacing: 0; color: var(--color-text-muted); }
+  .hero__from { display: block; margin-bottom: 4px; }
+  .hero__price-t, .hero__pay-t { font-size: var(--fs-small); line-height: 1.35; }
+  .hero__price-t { color: var(--color-text-muted); }
+  .hero__pay-v { font: 800 clamp(2.5rem, 1.8rem + 3vw, 4.5rem)/0.95 var(--font-display); letter-spacing: -0.03em; }
+  .hero__photo { padding: 0; background: var(--color-line); position: relative; }
+  .hero__photo :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 70%; }
+  .hero__photo figcaption {
+    padding: var(--s1) 0 0; font-size: var(--fs-small); color: var(--color-text-muted); background: var(--color-bg);
+  }
+
+  @media (min-width: 640px) {
+    :global(#hero) { padding-block: var(--s5) var(--s5); }
+    .hero__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .hero__h1 { order: 0; max-width: 20ch; }
+    .hero__aside { order: 0; grid-template-columns: 1fr auto; align-items: end; padding-block: 0 var(--s3); }
+    .hero__lead { grid-column: 1 / -1; }
+    .hero__call { width: auto; }
+    .hero__photo { order: 0; grid-column: 1 / -1; }
+    .hero__price { order: 0; grid-column: 1 / span 6; padding: var(--s3); min-height: 200px; }
+    .hero__pay { order: 0; grid-column: 7 / span 6; padding: var(--s3); min-height: 200px; }
+    .hero__photo :global(img) { aspect-ratio: 2 / 1; }
+  }
+  @media (min-width: 1024px) {
+    :global(#hero) { padding-block: var(--s5) var(--s6); }
+    .hero__h1 { grid-column: 1 / span 8; max-width: none; margin-bottom: 0; align-self: end; }
+    .hero__aside { grid-column: 9 / -1; grid-template-columns: 1fr; padding: 0 0 var(--s1); align-self: end; gap: var(--s2); }
+    .hero__lead { display: none; }
+    .hero__call { width: 100%; }
+    .hero__photo { grid-column: 1 / span 6; margin-top: var(--s4); }
+    .hero__price { grid-column: 7 / span 3; margin-top: var(--s4); min-height: 0; }
+    .hero__pay { grid-column: 10 / span 3; margin-top: var(--s4); min-height: 0; padding: var(--s3); }
+    .hero__photo :global(img) { aspect-ratio: 16 / 9; }
+    .hero__photo figcaption { position: absolute; left: 0; bottom: 0; padding: 4px 12px 0 0; }
+  }
+
+  @media (min-width: 1280px) {
+    :global(#hero) { padding-top: var(--s4); }
+    .hero__h1 { grid-column: 1 / span 9; }
+    .hero__aside { grid-column: 10 / -1; }
+    .hero__photo :global(img) { aspect-ratio: 2 / 1; }
+    .hero__photo { grid-column: 1 / span 7; }
+    .hero__price { grid-column: 8 / span 3; }
+    .hero__pay { grid-column: 11 / span 2; padding: var(--s2); }
+  }
+  .hero__pay-v { white-space: nowrap; }
+
+  /* Hero bricks are laid one after another on load (CSS only: no observer). H1 and the call button never move. */
+  @keyframes lay { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes lay-photo { from { transform: translateY(12px); } to { transform: none; } }
+  .hero__price, .hero__pay { animation: lay 450ms var(--ease-out) both; }
+  .hero__photo { animation: lay-photo 450ms var(--ease-out) both; }
+  @media (min-width: 640px) {
+    .brick { animation-delay: calc(var(--i) * 90ms); }
+  }
+
+  /* ---------- 2. Catalog ---------- */
+  :global(#kompleksy) { padding-top: var(--s4); }
+  .kompleksy__aside { display: grid; gap: var(--s2); }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
+  .kompleksy__call { font-weight: 600; }
+  .kompleksy__call .link { white-space: nowrap; }
+  .kat > :global(*) { grid-column: 1 / -1; }
+  .half { padding: var(--s3); display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
+  .half h3 { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-title); }
+  .half p { font-size: var(--fs-small); }
+  .half :global(.future-link) { margin-top: auto; align-self: flex-start; }
+  .half--plain { background: var(--color-surface); }
+  .half--plain p { color: var(--color-text-muted); }
+  .half--soon { border: 1.5px dashed var(--color-text-muted); }
+  .half--soon p { color: var(--color-text-muted); }
+  .half--call { background: var(--color-primary); color: var(--color-on-primary); }
+  .half--call h3 { color: var(--color-on-primary); }
+  .half--call p { color: var(--color-muted-on-dark); }
+  .half__tel { margin-top: auto; padding-top: var(--s2); font-size: var(--fs-small); }
+  .half__tel a {
+    display: block; margin-top: 4px; color: var(--color-on-primary); text-decoration: none;
+    font: 700 1.375rem/1.15 var(--font-display); white-space: nowrap;
+  }
+  .half__tel a:hover { color: var(--color-accent-on-dark); }
+  .kat__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s3); font-size: var(--fs-small); }
+
+  @media (min-width: 640px) and (max-width: 1279px) {
+    .kat > :global(*) { grid-column: span 6; order: var(--o, 0); }
+    .kat > .half { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); }
+    .half :global(.future-link) { margin-top: 0; margin-left: auto; }
+    .half__tel { margin: 0 0 0 auto; padding: 0; }
+    .half__tel a { display: inline; }
+  }
+  @media (min-width: 1280px) {
+    .kat > :global(.kat__card) { grid-column: span 4; }
+    .kat > :global(.half) { grid-column: span 2; }
+    .half { padding: var(--s2); }
+    .half__tel a { font-size: 1.125rem; }
+  }
+
+  /* ---------- 3. Під виплату ---------- */
+  :global(#pid-vyplatu) { background: var(--color-primary); color: var(--color-on-primary); }
+  :global(#pid-vyplatu) h2 { color: var(--color-on-primary); }
+  .pay__grid { display: grid; gap: var(--s3); }
+  .pay__big {
+    font: 800 var(--fs-big)/0.9 var(--font-display); letter-spacing: -0.04em;
+    color: var(--color-accent-on-dark); white-space: nowrap;
+  }
+  .pay__body { display: grid; gap: var(--s3); align-content: start; }
+  .pay__lead { font-size: var(--fs-title); line-height: 1.4; max-width: 34ch; }
+  .pay__list { display: flex; flex-wrap: wrap; gap: var(--seam); }
+  .pay__list li { padding: 12px var(--s2); border: 1.5px solid var(--color-muted-on-dark); font-weight: 600; font-size: var(--fs-small); }
+  .pay__note { color: var(--color-muted-on-dark); }
+  .pay__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+  @media (min-width: 1024px) {
+    .pay__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--seam); align-items: center; }
+    .pay__big { grid-column: 1 / span 6; }
+    .pay__body { grid-column: 7 / -1; }
+  }
+
+  /* ---------- 4. Історія ---------- */
+  .ist__h { display: grid; gap: var(--s2); max-width: 22ch; }
+  .ist__kicker { font-size: var(--fs-title); }
+  .ist__quote { font-size: var(--fs-section); line-height: 1.1; }
+  .ist__intro { margin-top: var(--s3); max-width: 60ch; }
+  .ist__bar { display: none; }
+  .ist__list { display: grid; gap: var(--s3); margin-top: var(--s4); counter-reset: none; }
+  .ist__list li { display: grid; gap: 4px; padding-left: var(--s2); border-left: var(--seam) solid var(--color-primary); }
+  .ist__list li:first-child { border-left-color: var(--color-accent); }
+  .ist__year { font: 700 var(--fs-price)/1 var(--font-display); }
+  .ist__list li p:last-child { color: var(--color-text-muted); font-size: var(--fs-small); max-width: 36ch; }
+  :global(#istoriya .ist__more) { margin-top: var(--s3); }
+
+  @media (min-width: 1024px) {
+    .ist__bar { display: flex; gap: var(--seam); margin-top: var(--s5); height: 72px; }
+    .ist__brick { flex: var(--g) 1 0; min-width: 0; background: var(--color-primary); position: relative; }
+    .ist__brick:first-child { background: var(--color-accent); }
+    .ist__brick::after {
+      content: attr(data-v); position: absolute; left: 10px; bottom: 8px;
+      font: 700 var(--fs-small)/1 var(--font-display); color: var(--color-on-primary);
+    }
+    .ist__now { flex: none; align-self: flex-end; }
+    .ist__now::after { content: attr(data-v); font-size: var(--fs-small); color: var(--color-text-muted); white-space: nowrap; }
+    .ist__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ist__list li { border-left: 0; padding: var(--s2) 0 0; border-top: 2px solid var(--color-primary); }
+    .ist__list li:first-child { border-top-color: var(--color-accent); }
+  }
+  @media (min-width: 1024px) {
+    .ist__list { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: var(--s3); }
+  }
+  /* ---------- 5. Виробництво ---------- */
+  :global(#vyrobnytstvo) { background: var(--color-surface); }
+  .vyr__grid { display: grid; gap: var(--seam); }
+  .vyr__head { display: grid; gap: var(--s2); margin-bottom: var(--s3); }
+  .vyr__photo { margin: 0; }
+  .vyr__photo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .vyr__photo figcaption { padding-top: var(--s1); font-size: var(--fs-small); color: var(--color-text-muted); }
+  .vyr__mats { display: grid; gap: var(--seam); }
+  .mat { padding: var(--s3); background: var(--color-bg); display: grid; gap: 4px; }
+  .mat h3 { font: 700 var(--fs-price)/1.05 var(--font-display); }
+  .mat p { color: var(--color-text-muted); font-size: var(--fs-small); }
+  .mat--1 { border-top: var(--seam) solid var(--color-accent); }
+  .mat--2 { border-top: var(--seam) solid var(--color-line); }
+  .mat--3 { border-top: var(--seam) solid var(--color-primary); }
+  @media (min-width: 640px) {
+    .mat--2 { margin-left: 16%; }
+    .mat--3 { margin-left: 32%; }
+  }
+  @media (min-width: 1024px) {
+    .vyr__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
+    .vyr__head { grid-column: 1 / span 7; margin-bottom: var(--s4); }
+    .vyr__photo { grid-column: 1 / span 7; }
+    .vyr__mats { grid-column: 8 / -1; align-self: end; margin-bottom: 32px; }
+  }
+
+  /* ---------- 6. Документи ---------- */
+  .dok__grid { display: grid; gap: var(--s5); }
+  .dok__text { display: grid; gap: var(--s3); align-content: start; }
+  .dok__list { margin: 0; display: grid; gap: var(--s2); }
+  .dok__list div { padding-top: var(--s2); border-top: 1px solid var(--color-line); }
+  .dok__list dt { font-weight: 600; font-size: var(--fs-small); color: var(--color-text-muted); }
+  .dok__list dd { margin: 4px 0 0; font-size: var(--fs-body); }
+  .dok__scans { display: grid; gap: var(--s3); }
+  .scan__a { display: grid; gap: var(--s1); text-decoration: none; color: var(--color-text); }
+  .scan__a :global(img) { width: 100%; height: auto; background: var(--color-surface); border: 1px solid var(--color-line); transition: transform var(--dur-fast) var(--ease-out); }
+  .scan__a:hover :global(img) { transform: translateY(-4px); }
+  .scan__cap { font-size: var(--fs-small); text-decoration: underline; text-decoration-color: var(--color-line); text-underline-offset: 3px; }
+  .scan__a:hover .scan__cap { text-decoration-color: currentColor; }
+  @media (min-width: 640px) {
+    .dok__scans { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--seam); align-items: start; }
+    .scan:nth-child(2) { margin-top: var(--s5); }
+    .scan:nth-child(3) { margin-top: calc(var(--s5) * 2); }
+  }
+  @media (min-width: 1024px) {
+    .dok__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--seam); }
+    .dok__text { grid-column: 1 / span 4; }
+    .dok__scans { grid-column: 6 / -1; }
+  }
+
+  /* ---------- 7. Контакти ---------- */
+  :global(#kontakty) { background: var(--color-surface); }
+  .kon__grid { display: grid; gap: var(--s5); }
+  .kon__main { display: grid; gap: var(--s3); align-content: start; justify-items: start; }
+  .kon__sub { max-width: 44ch; }
+  .kon__phones { display: grid; gap: var(--s2); }
+  .kon__phones li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--s2); }
+  .kon__phones a {
+    font: 700 clamp(1.75rem, 1.2rem + 2.4vw, 3.5rem)/1.05 var(--font-display); letter-spacing: -0.01em;
+    color: var(--color-text); text-decoration: none; white-space: nowrap;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .kon__phones a:hover { color: var(--color-accent); }
+  .kon__lbl { color: var(--color-text-muted); font-size: var(--fs-small); font-weight: 400; }
+  .kon__hours { font-weight: 600; }
+  .kon__side { display: grid; gap: var(--seam); }
+  .kon__brick { padding: var(--s3); background: var(--color-bg); display: grid; gap: 4px; }
+  .kon__brick h3 { font-size: var(--fs-small); color: var(--color-text-muted); font-weight: 600; }
+  .kon__brick p { font-size: var(--fs-body); overflow-wrap: anywhere; }
+  .kon__brick .link { min-height: 32px; display: inline-flex; align-items: center; }
+  @media (min-width: 640px) and (max-width: 1023px), (min-width: 1280px) {
+    .kon__side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .kon__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--seam); }
+    .kon__main { grid-column: 1 / span 7; }
+    .kon__side { grid-column: 8 / -1; align-self: end; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__price, .hero__pay, .hero__photo { animation: none; }
+    .scan__a:hover :global(img) { transform: none; }
+  }
+</style>

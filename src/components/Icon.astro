@@ -1,0 +1,10 @@
+---
+// Line icons, 1.5 px stroke, current colour. Decorative: always paired with visible or sr text.
+interface Props { name: "phone" | "menu" | "close"; }
+const { name } = Astro.props;
+---
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true" focusable="false">
+  {name === "phone" && <path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" />}
+  {name === "menu" && <path d="M3 7h18M3 12h18M3 17h18" />}
+  {name === "close" && <path d="M5 5l14 14M19 5L5 19" />}
+</svg>

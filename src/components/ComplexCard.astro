@@ -1,0 +1,53 @@
+---
+import Pic from "./Pic.astro";
+import FutureLink from "./FutureLink.astro";
+import type { Complex } from "../data/site";
+interface Props { c: Complex; class?: string; o?: number; }
+const { c, class: cls, o = 0 } = Astro.props;
+---
+<article class:list={["card", cls]} data-reveal style={`--o:${o}`}>
+  <div class="card__img">
+    <Pic name={c.img} widths={[480, 800]} ratio={1.5} alt={c.name}
+      sizes="(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw" />
+  </div>
+  <div class="card__plate">
+    {c.price
+      ? <p class="card__price num"><span class="card__from">від</span> {c.price} <span class="card__unit">грн/м²</span></p>
+      : <p class="card__price card__price--ask">Ціну уточнюйте у відділі продажу</p>}
+    <h3 class="card__name">{c.name}</h3>
+    <p class="card__meta">
+      {c.district && <span>мкр {c.district}</span>}
+      <span>квартири <span class="num nowrap">{c.flats} м²</span></span>
+    </p>
+    <p class:list={["state", `state--${c.state}`]}>{c.stateText}</p>
+    {c.note && <p class="card__note">{c.note}</p>}
+    <FutureLink note="Розділ у розробці" class="card__more">Сторінка комплексу</FutureLink>
+  </div>
+</article>
+
+<style>
+  .card { display: flex; flex-direction: column; min-width: 0; }
+  .card__img { overflow: hidden; aspect-ratio: 3 / 2; background: var(--color-line); }
+  .card__img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease-out); }
+  .card__plate {
+    flex: 1; display: flex; flex-direction: column; gap: var(--s1);
+    padding: var(--s3) var(--s3) var(--s2);
+    background: var(--color-surface);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .card__price { font: 700 var(--fs-price)/1 var(--font-display); color: var(--color-text); letter-spacing: -0.01em; margin-bottom: var(--s1); }
+  .card__from, .card__unit { font-size: 0.45em; font-weight: 600; letter-spacing: 0; color: var(--color-text-muted); }
+  .card__price--ask { font-size: var(--fs-title); line-height: 1.2; color: var(--color-text-muted); font-family: var(--font-body); font-weight: 600; }
+  .card__name { font-size: var(--fs-title); }
+  .card__meta { display: flex; flex-wrap: wrap; gap: 4px var(--s2); color: var(--color-text-muted); font-size: var(--fs-small); }
+  .card__note { font-size: var(--fs-small); color: var(--color-text-muted); margin-top: -4px; }
+  .card .state { margin-top: auto; padding-top: var(--s1); }
+  .card :global(.card__more) { align-self: flex-start; }
+  @media (hover: hover) {
+    .card:hover .card__img :global(img) { transform: scale(1.03); }
+    .card:hover .card__plate { transform: translateY(-2px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card:hover .card__img :global(img), .card:hover .card__plate { transform: none; }
+  }
+</style>

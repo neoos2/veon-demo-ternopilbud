@@ -1,0 +1,55 @@
+---
+import FutureLink from "./FutureLink.astro";
+import { contacts, nav } from "../data/site";
+interface Props { prefix?: string; }
+const { prefix = "" } = Astro.props;
+const B = import.meta.env.BASE_URL;
+const future = ["Усі комплекси", "Комерційна нерухомість", "Паркінг", "Умови під виплату", "Про компанію", "Хід будівництва", "Новини", "Контакти підрозділів"];
+---
+<footer class="ftr on-dark">
+  <div class="container ftr__in">
+    <div class="ftr__brand">
+      <a href={`${prefix}#hero`} class="ftr__logo"><img src={`${B}img/logo.png`} width="221" height="53" alt="ТернопільБуд" /></a>
+      <p>ТернопільБуд — забудовник Тернополя з 1944 року.</p>
+      <p class="ftr__call">Відділ продажу: <a class="link" href={contacts.sales.href}>{contacts.sales.text}</a></p>
+      <p><a class="link" href={`mailto:${contacts.email}`}>{contacts.email}</a></p>
+    </div>
+    <nav class="ftr__col" aria-label="Розділи сторінки (футер)">
+      <p class="ftr__h">На цій сторінці</p>
+      <ul>{nav.map((n) => <li><a class="link" href={`${prefix}#${n.id}`}>{n.label}</a></li>)}</ul>
+    </nav>
+    <div class="ftr__col">
+      <p class="ftr__h">Скоро на сайті</p>
+      <ul>{future.map((f) => <li><FutureLink note="Розділ у розробці">{f}</FutureLink></li>)}</ul>
+    </div>
+    <div class="ftr__col">
+      <p class="ftr__h">Ми у соцмережах</p>
+      <ul><li><a class="link" href={contacts.facebook} target="_blank" rel="noopener">Facebook</a></li></ul>
+    </div>
+  </div>
+  <div class="container ftr__base">
+    <p>© ТернопільБуд 2026</p>
+    <p>{contacts.address}</p>
+  </div>
+</footer>
+
+<style>
+  .ftr { background: var(--color-primary); color: var(--color-on-primary); padding-top: var(--s5); font-size: var(--fs-small); }
+  .ftr__in { display: grid; gap: var(--s4); }
+  .ftr__logo { display: inline-block; }
+  .ftr__logo img { height: 40px; width: auto; }
+  .ftr__brand { display: grid; gap: var(--s1); align-content: start; }
+  .ftr__brand p:first-of-type { margin-top: var(--s1); color: var(--color-muted-on-dark); max-width: 32ch; }
+  .ftr__call { font-weight: 600; }
+  .ftr__h { font-weight: 600; margin-bottom: var(--s1); color: var(--color-muted-on-dark); }
+  .ftr__col ul { display: grid; gap: 2px; }
+  .ftr__col li { min-height: 32px; display: flex; align-items: center; }
+  .ftr__col :global(.future-link) { min-height: 32px; }
+  .ftr__base {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1) var(--s3);
+    margin-top: var(--s5); padding-block: var(--s3); border-top: 1px solid var(--color-muted-on-dark);
+    color: var(--color-muted-on-dark);
+  }
+  @media (min-width: 640px) { .ftr__in { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .ftr__in { grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 3fr) minmax(0, 2fr); } }
+</style>

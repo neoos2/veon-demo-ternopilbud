@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { contacts } from "../data/site";
+const B = import.meta.env.BASE_URL;
+---
+<Base lang="uk" title="Сторінку не знайдено — ТернопільБуд" description="Сторінку не знайдено. Перейдіть на головну ТернопільБуду або зателефонуйте у відділ продажу.">
+  <Header slot="header" prefix={B} />
+  <section class="nf container">
+    <h1>Сторінку не знайдено</h1>
+    <p class="muted">Можливо, адреса змінилась. Перейдіть на головну або зателефонуйте у відділ продажу.</p>
+    <div class="nf__act">
+      <a class="btn btn--line" href={B}>На головну</a>
+      <a class="btn btn--call" href={contacts.sales.href}>Подзвонити: {contacts.sales.text}</a>
+    </div>
+  </section>
+  <Footer slot="footer" prefix={B} />
+</Base>
+
+<style>
+  .nf { padding-block: var(--s6); display: grid; gap: var(--s3); justify-items: start; }
+  .nf h1 { font-size: var(--fs-section); text-wrap: balance; }
+  .nf__act { display: flex; flex-wrap: wrap; gap: var(--s2); }
+</style>

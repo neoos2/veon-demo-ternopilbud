@@ -1,0 +1,105 @@
+/* ТернопільБуд — shared client styles. Values only through tokens.css. */
+::selection { background: var(--color-primary); color: var(--color-on-primary); }
+html { scrollbar-color: var(--color-text-muted) var(--color-bg); }
+body {
+  font-size: var(--fs-body);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+html { overflow-x: clip; }
+body { overflow-x: clip; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; color: var(--color-text); }
+h2 { font-size: var(--fs-section); line-height: 1.08; letter-spacing: -0.01em; }
+h3 { font-size: var(--fs-title); line-height: 1.25; font-family: var(--font-body); font-weight: 600; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+.num { font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
+.muted { color: var(--color-text-muted); }
+
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.on-dark :focus-visible { outline-color: var(--color-accent-on-dark); }
+.skip-link { background: var(--color-primary); color: var(--color-on-primary); border-radius: var(--radius); font-weight: 600; }
+
+/* Section rhythm (variable, not uniform) */
+.sec-l { padding-block: var(--section-l); }
+.sec-m { padding-block: var(--section-m); }
+.sec-s { padding-block: var(--section-s); }
+
+/* Brick grid: 12 columns, 8 px seams */
+.bond { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--seam); }
+
+/* Buttons: rectangular, like a block */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s1);
+  min-height: var(--tap); padding: 0 var(--s3);
+  font: 600 var(--fs-small)/1.2 var(--font-body);
+  border-radius: var(--radius); border: 1.5px solid transparent;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.btn--call { background: var(--color-accent); color: var(--color-accent-ink); }
+@media (max-width: 399px) { .btn { padding: 0 var(--s2); gap: 4px; } }
+.btn--call:hover { background: var(--color-text); }
+.btn--line { border-color: var(--color-primary); color: var(--color-primary); background: transparent; }
+.btn--line:hover { background: var(--color-primary); color: var(--color-on-primary); }
+.on-dark .btn--call:hover { background: var(--color-surface); color: var(--color-accent); }
+.btn:active { transform: scale(.98); }
+.btn svg { width: 18px; height: 18px; flex: none; }
+
+/* Inline text links */
+.link { white-space: nowrap; color: var(--color-primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-thickness var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.link:hover { text-decoration-thickness: 2px; color: var(--color-text); }
+.on-dark .link { color: var(--color-on-primary); }
+.on-dark .link:hover { color: var(--color-accent-on-dark); }
+
+/* FutureLink: quiet inactive item with arrow */
+.future-link {
+  gap: 4px; color: var(--color-text-muted); white-space: nowrap; font-size: var(--fs-small); font-weight: 600;
+  text-decoration: underline dotted var(--color-line); text-underline-offset: 4px;
+  min-height: 44px;
+}
+.future-link::after { content: "→"; font-family: var(--font-body); transition: transform var(--dur-fast) var(--ease-out); }
+.future-link:hover::after, .future-link:focus-visible::after { transform: translateX(3px); }
+.future-link__note[aria-hidden="true"] { background: var(--color-text); color: var(--color-surface); font-weight: 600; text-decoration: none; }
+.on-dark .future-link { color: var(--color-muted-on-dark); text-decoration-color: var(--color-muted-on-dark); }
+.on-dark .future-link__note[aria-hidden="true"] { background: var(--color-surface); color: var(--color-text); }
+
+/* State marker: square, text always next to it */
+.state { display: inline-flex; align-items: center; gap: var(--s1); font-size: var(--fs-small); font-weight: 600; }
+.state::before { content: ""; width: 10px; height: 10px; flex: none; background: var(--color-text-muted); }
+.state--done::before { background: var(--color-primary); }
+.state--build::before { background: var(--color-accent); }
+
+/* Section heads */
+.sec-head { display: grid; gap: var(--s2); margin-bottom: var(--s4); }
+.sec-head p { color: var(--color-text-muted); max-width: 56ch; }
+@media (min-width: 1024px) {
+  .sec-head { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; column-gap: var(--seam); margin-bottom: var(--s5); }
+  .sec-head > :first-child { grid-column: 1 / span 7; }
+  .sec-head > :last-child:not(:first-child) { grid-column: 9 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active { transform: none; }
+}
+
+/* ---- Motion (concept «Рух»): reveal states exist only when scripting runs (.js) ---- */
+/* Catalog rows: opacity only on phones; on wide screens odd rows come from the left, even from the right. */
+.js .kat > [data-reveal] { transition: opacity 300ms var(--ease-out); }
+.js .kat > [data-reveal]:not(.is-visible) { opacity: 0; transform: none; }
+@media (min-width: 1024px) {
+  .js .kat > [data-reveal] { transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+  .js .kat > .kat--odd[data-reveal]:not(.is-visible) { transform: translateX(-24px); }
+  .js .kat > .kat--even[data-reveal]:not(.is-visible) { transform: translateX(24px); }
+}
+/* History bar: the observed bar stays put; its bricks (children) open left to right with clip-path. */
+.js .ist__bar[data-reveal]:not(.is-visible) { opacity: 1; transform: none; }
+@media (min-width: 1024px) {
+  .js .ist__bar > * { transition: clip-path var(--dur-slow) var(--ease-out); transition-delay: var(--d, 0ms); }
+  .js .ist__bar:not(.is-visible) > * { clip-path: inset(0 100% 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .ist__bar > * { clip-path: none !important; transition: none; }
+  .js .kat > [data-reveal]:not(.is-visible) { opacity: 1 !important; transform: none !important; }
+}

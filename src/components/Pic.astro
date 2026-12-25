@@ -1,0 +1,23 @@
+---
+// Responsive client photo: WebP set from public/img (name-<width>.webp), explicit width/height, lazy below the fold.
+interface Props {
+  name: string; widths: number[]; ratio: number; alt: string; sizes: string;
+  eager?: boolean; priority?: boolean; class?: string;
+}
+const { name, widths, ratio, alt, sizes, eager = false, priority = false, class: cls } = Astro.props;
+const B = import.meta.env.BASE_URL;
+const max = widths[widths.length - 1] ?? 800;
+const srcset = widths.map((w) => `${B}img/${name}-${w}.webp ${w}w`).join(", ");
+---
+<img
+  class={cls}
+  src={`${B}img/${name}-${max}.webp`}
+  srcset={srcset}
+  sizes={sizes}
+  width={max}
+  height={Math.round(max / ratio)}
+  alt={alt}
+  loading={eager ? "eager" : "lazy"}
+  decoding={eager ? "auto" : "async"}
+  fetchpriority={priority ? "high" : undefined}
+/>
